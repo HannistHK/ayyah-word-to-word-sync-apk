@@ -26,12 +26,12 @@ jobs:
           mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
-            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+            "platform-tools" "platforms;android-33" "build-tools;34.0.0"
           ls "$SDK/build-tools/34.0.0" | grep -i aidl
           # buildozer 1.5.0 looks for the legacy tools/bin/sdkmanager location
           ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
           test -x "$SDK/tools/bin/sdkmanager" && echo "sdkmanager reachable at legacy path"
-          sed -i "s|^android.api = 34|android.api = 34\nandroid.sdk_path = $SDK|" buildozer.spec
+          sed -i "s|^android.api = 33|android.api = 33\nandroid.sdk_path = $SDK|" buildozer.spec
           grep -n "sdk_path" buildozer.spec
       - name: Install buildozer
         run: pip install "buildozer==1.5.0" "cython<3"

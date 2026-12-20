@@ -28,6 +28,9 @@ jobs:
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
             "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ls "$SDK/build-tools/34.0.0" | grep -i aidl
+          # buildozer 1.5.0 looks for the legacy tools/bin/sdkmanager location
+          ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools"
+          test -x "$SDK/tools/bin/sdkmanager" && echo "sdkmanager reachable at legacy path"
           sed -i "s|^android.api = 34|android.api = 34\nandroid.sdk_path = $SDK|" buildozer.spec
           grep -n "sdk_path" buildozer.spec
       - name: Install buildozer

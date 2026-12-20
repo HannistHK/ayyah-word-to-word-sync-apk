@@ -17,8 +17,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config \
             libffi-dev libssl-dev zlib1g-dev libltdl-dev cmake build-essential
+      - name: Install Android SDK (build-tools incl. aidl)
+        run: |
+          SDK=$HOME/android-sdk
+          mkdir -p "$SDK/cmdline-tools"
+          curl -sSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q /tmp/cmdtools.zip -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls "$SDK/build-tools/34.0.0" | grep -i aidl
+          sed -i "s|^android.api = 34|android.api = 34\nandroid.sdk_path = $SDK|" buildozer.spec
+          grep -n "sdk_path" buildozer.spec
       - name: Install buildozer
-        run: pip install buildozer "cython<3"
+        run: pip install "buildozer==1.5.0" "cython<3"
       - name: Build debug APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
